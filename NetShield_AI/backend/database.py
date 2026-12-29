@@ -1,6 +1,7 @@
 import os
 import shutil
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 from typing import Generator, Any
 
@@ -8,10 +9,10 @@ from typing import Generator, Any
 DB_TYPE = os.environ.get("DB_TYPE", "sqlite").lower()
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
-# SQLite path (NetShield AI Platform Database; uses /tmp on read-only serverless hosts like Vercel)
+# SQLite path (NetShield AI Platform Database; uses temp dir on read-only serverless hosts like Vercel)
 _LOCAL_DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "netshield.db")
 if os.environ.get("VERCEL") or not os.access(os.path.dirname(_LOCAL_DB_PATH), os.W_OK):
-    DB_PATH = os.path.join("/tmp", "netshield.db")
+    DB_PATH = os.path.join(tempfile.gettempdir(), "netshield.db")
     if os.path.exists(_LOCAL_DB_PATH) and not os.path.exists(DB_PATH):
         try:
             shutil.copy2(_LOCAL_DB_PATH, DB_PATH)

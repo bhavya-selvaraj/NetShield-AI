@@ -1,6 +1,7 @@
 import json
 import os
 import pickle
+import tempfile
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
@@ -18,7 +19,7 @@ CICIDS_PATH = os.path.join(BASE_DIR, "datasets", "cicids2017_sample.csv")
 UNSW_PATH = os.path.join(BASE_DIR, "datasets", "unsw_nb15_sample.csv")
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "trained_models")
 MODEL_ARTIFACT_PATH = os.path.join(MODEL_DIR, "ai_detection_bundle.pkl")
-_TMP_MODEL_DIR = os.path.join("/tmp", "trained_models")
+_TMP_MODEL_DIR = os.path.join(tempfile.gettempdir(), "trained_models")
 _TMP_MODEL_ARTIFACT_PATH = os.path.join(_TMP_MODEL_DIR, "ai_detection_bundle.pkl")
 
 
