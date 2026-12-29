@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetShield AI - Network Intrusion Detection & Security Platform</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <!-- ================= AUTHENTICATION PORTAL (FOR REGISTER / LOGIN) ================= -->
+  <div id="auth-portal-container" class="auth-portal-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-brand-logo">🛡️</div>
+        <h1 class="auth-title">NETSHIELD AI SECURITY PLATFORM</h1>
+        <p class="auth-subtitle">AI-Powered Network Anomaly Detection & Predictive Monitoring</p>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="auth-tab-switch">
+        <button class="auth-tab-btn active" id="tab-btn-login" onclick="showAuthTab('login')">Sign In</button>
+        <button class="auth-tab-btn" id="tab-btn-register" onclick="showAuthTab('register')">Register New
+          Account</button>
+      </div>
+
+      <div id="auth-alert-box" class="auth-alert-msg"></div>
+
+      <!-- 1. SIGN IN FORM -->
+      <div id="auth-login-view" class="auth-form-view active">
+        <!-- Quick Demo Credentials Pills -->
+        <div class="auth-demo-box">
+          <div class="auth-demo-label">⚡ <span>Quick Login as Existing User:</span></div>
+          <div class="auth-demo-pills">
+            <button type="button" class="auth-demo-pill" onclick="fillLoginForm('admin', 'Admin@123')">👑 Admin</button>
+            <button type="button" class="auth-demo-pill" onclick="fillLoginForm('lead_sarah', 'Lead@123')">⭐ Team
+              Lead</button>
+            <button type="button" class="auth-demo-pill" onclick="fillLoginForm('analyst_john', 'Analyst@123')">🛡️
+              Analyst</button>
+          </div>
+        </div>
+
+        <form id="portal-login-form" onsubmit="handlePortalLogin(event)">
+          <div class="auth-input-group">
+            <label class="auth-input-label">Username or Email Address</label>
+            <input type="text" id="portal-login-ident" class="auth-input" required
+              placeholder="admin or analyst@soc.local">
+          </div>
+          <div class="auth-input-group">
+            <label class="auth-input-label">Password</label>
+            <input type="password" id="portal-login-pwd" class="auth-input" required placeholder="Enter password">
+          </div>
+          <button type="submit" class="auth-submit-btn" id="btn-login-submit">
+            <span>Authenticate & Access Dashboard →</span>
+          </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 16px; font-size: 12.5px; color: var(--text-muted);">
+          Don't have an authorized account?
+          <a onclick="showAuthTab('register')" style="color: #818cf8; font-weight: 600; cursor: pointer;">Register
+            here</a>
+        </div>
+      </div>
+
+      <!-- 2. REGISTER FORM -->
+      <div id="auth-register-view" class="auth-form-view">
+        <form id="portal-register-form" onsubmit="handlePortalRegister(event)">
+          <div class="auth-input-group">
+            <label class="auth-input-label">Full Name</label>
+            <input type="text" id="reg-fullname" class="auth-input" required placeholder="e.g. Bhavya Selvaraj">
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <div class="auth-input-group" style="flex: 1;">
+              <label class="auth-input-label">Username</label>
+              <input type="text" id="reg-username" class="auth-input" required placeholder="e.g. bhavya_soc">
+            </div>
+            <div class="auth-input-group" style="flex: 1;">
+              <label class="auth-input-label">Role</label>
+              <select id="reg-role" class="auth-input" style="height: 42px;">
+                <option value="Security Analyst">Security Analyst</option>
+                <option value="Team Lead / Supervisor">Team Lead / Supervisor</option>
+                <option value="Administrator">Administrator</option>
+              </select>
+            </div>
+          </div>
+          <div class="auth-input-group">
+            <label class="auth-input-label">Work Email Address</label>
+            <input type="email" id="reg-email" class="auth-input" required placeholder="e.g. bhavya@soc.local">
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <div class="auth-input-group" style="flex: 1;">
+              <label class="auth-input-label">Password (Min 6 chars)</label>
+              <input type="password" id="reg-password" class="auth-input" required placeholder="••••••••">
+            </div>
+            <div class="auth-input-group" style="flex: 1;">
+              <label class="auth-input-label">Confirm Password</label>
+              <input type="password" id="reg-confirm-password" class="auth-input" required placeholder="••••••••">
+            </div>
+          </div>
+          <button type="submit" class="auth-submit-btn" id="btn-reg-submit">
+            <span>Complete Registration & Sign In →</span>
+          </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 16px; font-size: 12.5px; color: var(--text-muted);">
+          Already registered?
+          <a onclick="showAuthTab('login')" style="color: #818cf8; font-weight: 600; cursor: pointer;">Sign in here</a>
+        </div>
+      </div>
+
+      <div class="auth-footer-note">
+        <span>🔒 End-to-End Encrypted</span>
+        <span>•</span>
+        <span>Salted PBKDF2 Hashing</span>
+        <span>•</span>
+        <span>RFC 7519 JWT Session</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN NETSHIELD AI DASHBOARD APPLICATION (PROTECTED) ================= -->
+  <div id="app-dashboard-container" style="display: none; width: 100%; min-height: 100vh;">
+    <!-- Left Sidebar (NetShield AI Platform) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon-shield">🛡️</div>
+        <div class="brand-text">
+          <h2>NETSHIELD AI</h2>
+        </div>
+      </div>
+
+      <ul class="nav-links">
+        <li class="nav-item">
+          <a class="nav-link active" onclick="switchTab('dashboard')">
+            <span>📊</span>
+            <span class="nav-text">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('alerts')">
+            <span>🚨</span>
+            <span class="nav-text">Alert Management</span>
+            <span class="nav-badge" id="nav-alerts-badge">5</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('traffic')">
+            <span>📡</span>
+            <span class="nav-text">Traffic Monitor</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('ai-detection')">
+            <span>🤖</span>
+            <span class="nav-text">AI Detection</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('anomaly')">
+            <span>🧠</span>
+            <span class="nav-text">Anomaly Detection</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('prediction')">
+            <span>🔮</span>
+            <span class="nav-text">Intrusion Prediction</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('analytics')">
+            <span>📉</span>
+            <span class="nav-text">Analytics Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('protocols')">
+            <span>📈</span>
+            <span class="nav-text">Analysis</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('datasets')">
+            <span>📋</span>
+            <span class="nav-text">Datasets (ML)</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('users')" id="nav-users">
+            <span>👥</span>
+            <span class="nav-text">User Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('teams')">
+            <span>🛡️</span>
+            <span class="nav-text">Team Management</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('audit')" id="nav-audit">
+            <span>📜</span>
+            <span class="nav-text">Audit Logs</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" onclick="switchTab('settings')">
+            <span>🔧</span>
+            <span class="nav-text">Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Bottom Sidebar Status -->
+      <div class="sidebar-footer">
+        <div class="status-badge-live">
+          <span class="live-dot"></span>
+          <span>System Status</span>
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">All systems operational</div>
+        <div class="version-tag">Version 2.1.0</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Topbar (Search, Notifications, Profile, Logout) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle-btn">☰</button>
+          <div class="topbar-search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="topbar-search-input" placeholder="Search alerts, IPs, protocols...">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn-icon" title="Security Notifications" onclick="openNotificationsFromTopbar()"
+            style="position:relative;">
+            🔔
+            <span id="topbar-notif-badge"
+              style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px;line-height:1.2;">0</span>
+          </button>
+          <button class="topbar-btn-icon" title="Settings" onclick="switchTab('settings')">⚙️</button>
+
+          <div class="topbar-user" title="Logged in account">
+            <div class="topbar-avatar" id="topbar-avatar">A</div>
+            <div style="display: flex; flex-direction: column; text-align: left;">
+              <span style="font-size: 13px; font-weight: 600;" id="topbar-username">Admin</span>
+              <span style="font-size: 10px; color: #a5b4fc;" id="topbar-role">Administrator</span>
+            </div>
+          </div>
+
+          <button class="btn btn-secondary"
+            style="border-color: rgba(239, 68, 68, 0.4); color: #f87171; font-size: 12px; padding: 6px 12px;"
+            onclick="handlePlatformLogout()">
+            <span>🚪 Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Sub-Header Title & Date Filter -->
+      <div class="page-header">
+        <h1 class="page-title" id="page-title-heading">Network Intrusion Detection System</h1>
+        <div class="page-actions">
+          <div class="date-pill">
+            <span>📅</span>
+            <span id="header-date-range">Current Telemetry Window</span>
+            <span style="font-size: 10px;">▾</span>
+          </div>
+          <button class="btn-export" onclick="exportReport()">
+            <span>📥</span>
+            <span>Export Report</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Container Content -->
+      <main class="container">
+
+        <!-- ================= 1. DASHBOARD VIEW (MATCHING SCREENSHOT) ================= -->
+        <section id="view-dashboard" class="view-section active">
+          <!-- 5 Top Metric Cards with Sparklines -->
+          <div class="metrics-grid">
+            <!-- 1. Total Alerts -->
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Total Alerts</span>
+              </div>
+              <div class="metric-number" id="card-total-alerts">2,458</div>
+              <div class="metric-footer">
+                <svg class="sparkline-svg" viewBox="0 0 100 30">
+                  <path d="M 0,20 Q 20,5 40,18 T 70,8 T 100,12" fill="none" stroke="#3b82f6" stroke-width="2.5" />
+                </svg>
+                <span class="trend-badge trend-up-red">↑ 12.5% <span class="trend-context">vs last 7 days</span></span>
+              </div>
+            </div>
+
+            <!-- 2. Critical Alerts -->
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Critical Alerts</span>
+              </div>
+              <div class="metric-number" id="card-critical-alerts">156</div>
+              <div class="metric-footer">
+                <svg class="sparkline-svg" viewBox="0 0 100 30">
+                  <path d="M 0,22 Q 25,12 45,24 T 75,5 T 100,16" fill="none" stroke="#ef4444" stroke-width="2.5" />
+                </svg>
+                <span class="trend-badge trend-up-red">↑ 8.2% <span class="trend-context">vs last 7 days</span></span>
+              </div>
+            </div>
+
+            <!-- 3. Blocked Attacks -->
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Blocked Attacks</span>
+              </div>
+              <div class="metric-number" id="card-blocked-attacks">1,324</div>
+              <div class="metric-footer">
+                <svg class="sparkline-svg" viewBox="0 0 100 30">
+                  <path d="M 0,25 Q 30,15 50,22 T 80,8 T 100,4" fill="none" stroke="#10b981" stroke-width="2.5" />
+                </svg>
+                <span class="trend-badge trend-up-green">↑ 15.3% <span class="trend-context">vs last 7
+                    days</span></span>
+              </div>
+            </div>
+
+            <!-- 4. Traffic Analyzed -->
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Traffic Analyzed</span>
+              </div>
+              <div class="metric-number" id="card-traffic-analyzed">2.45 TB</div>
+              <div class="metric-footer">
+                <svg class="sparkline-svg" viewBox="0 0 100 30">
+                  <path d="M 0,20 Q 20,24 50,10 T 80,18 T 100,6" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+                </svg>
+                <span class="trend-badge trend-up-green">↑ 21.0% <span class="trend-context">vs last 7
+                    days</span></span>
+              </div>
+            </div>
+
+            <!-- 5. Active Connections -->
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Active Connections</span>
+              </div>
+              <div class="metric-number" id="card-active-conns">8,547</div>
+              <div class="metric-footer">
+                <svg class="sparkline-svg" viewBox="0 0 100 30">
+                  <path d="M 0,18 Q 30,8 60,16 T 85,12 T 100,5" fill="none" stroke="#8b5cf6" stroke-width="2.5" />
+                </svg>
+                <span class="trend-badge trend-up-red">↑ 5.4% <span class="trend-context">vs last 7 days</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Charts Grid: Traffic Overview & Top Attack Types -->
+          <div class="charts-grid">
+            <!-- Traffic Overview -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Traffic Overview</div>
+                <div class="date-pill" style="padding: 4px 10px; font-size: 11px;">
+                  <span>7 Days</span>
+                  <span>▾</span>
+                </div>
+              </div>
+              <div style="height: 270px;">
+                <canvas id="trafficOverviewChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Top Attack Types Donut -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Top Attack Types</div>
+              </div>
+              <div class="donut-container">
+                <canvas id="attackTypesChart"></canvas>
+                <div class="donut-center-text">
+                  <span class="donut-center-number">2,458</span>
+                  <span class="donut-center-label">Total</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Grid: Recent Alerts & System Status -->
+          <div class="bottom-grid">
+            <!-- Recent Alerts Table -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Recent Alerts</div>
+                <a class="card-action-link" onclick="switchTab('alerts')">View All</a>
+              </div>
+              <div class="data-table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Type</th>
+                      <th>Source IP</th>
+                      <th>Destination IP</th>
+                      <th>Severity</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="abcd-alerts-body">
+                    <tr>
+                      <td style="color: var(--text-dim); font-size: 11.5px;">May 20, 2024 14:52:21</td>
+                      <td><strong>DDoS Attack</strong></td>
+                      <td><code>192.168.1.105</code></td>
+                      <td><code>10.0.0.4</code></td>
+                      <td><span class="severity-pill severity-critical">Critical</span></td>
+                      <td><span class="action-pill action-blocked">Blocked</span></td>
+                    </tr>
+                    <tr>
+                      <td style="color: var(--text-dim); font-size: 11.5px;">May 20, 2024 14:38:15</td>
+                      <td><strong>SQL Injection</strong></td>
+                      <td><code>192.168.1.112</code></td>
+                      <td><code>10.0.0.8</code></td>
+                      <td><span class="severity-pill severity-high">High</span></td>
+                      <td><span class="action-pill action-blocked">Blocked</span></td>
+                    </tr>
+                    <tr>
+                      <td style="color: var(--text-dim); font-size: 11.5px;">May 20, 2024 14:30:11</td>
+                      <td><strong>Port Scan</strong></td>
+                      <td><code>192.168.1.130</code></td>
+                      <td><code>10.0.0.15</code></td>
+                      <td><span class="severity-pill severity-medium">Medium</span></td>
+                      <td><span class="action-pill action-flagged">Flagged</span></td>
+                    </tr>
+                    <tr>
+                      <td style="color: var(--text-dim); font-size: 11.5px;">May 20, 2024 14:25:20</td>
+                      <td><strong>XSS Attack</strong></td>
+                      <td><code>192.168.1.115</code></td>
+                      <td><code>10.0.0.12</code></td>
+                      <td><span class="severity-pill severity-medium">Medium</span></td>
+                      <td><span class="action-pill action-blocked">Blocked</span></td>
+                    </tr>
+                    <tr>
+                      <td style="color: var(--text-dim); font-size: 11.5px;">May 20, 2024 14:08:04</td>
+                      <td><strong>Brute Force</strong></td>
+                      <td><code>192.168.1.120</code></td>
+                      <td><code>10.0.0.20</code></td>
+                      <td><span class="severity-pill severity-low">Low</span></td>
+                      <td><span class="action-pill action-logged">Logged</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- System Status Health Bars -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">System Status</div>
+                <a class="card-action-link" onclick="switchTab('settings')">View Details</a>
+              </div>
+              <div class="system-status-list">
+                <div class="system-status-item">
+                  <div class="system-status-info">
+                    <span class="system-status-label">CPU Usage</span>
+                    <span class="system-status-val">58%</span>
+                  </div>
+                  <div class="status-track">
+                    <div class="status-bar-fill" style="width: 58%; background: #3b82f6;"></div>
+                  </div>
+                </div>
+
+                <div class="system-status-item">
+                  <div class="system-status-info">
+                    <span class="system-status-label">Memory Usage</span>
+                    <span class="system-status-val">74%</span>
+                  </div>
+                  <div class="status-track">
+                    <div class="status-bar-fill" style="width: 74%; background: #8b5cf6;"></div>
+                  </div>
+                </div>
+
+                <div class="system-status-item">
+                  <div class="system-status-info">
+                    <span class="system-status-label">Disk Usage</span>
+                    <span class="system-status-val">42%</span>
+                  </div>
+                  <div class="status-track">
+                    <div class="status-bar-fill" style="width: 42%; background: #f59e0b;"></div>
+                  </div>
+                </div>
+
+                <div class="system-status-item">
+                  <div class="system-status-info">
+                    <span class="system-status-label">Network Load</span>
+                    <span class="system-status-val">68%</span>
+                  </div>
+                  <div class="status-track">
+                    <div class="status-bar-fill" style="width: 68%; background: #10b981;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 5. ALERT MANAGEMENT MODULE ================= -->
+        <section id="view-alerts" class="view-section">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header" style="flex-wrap: wrap; gap: 12px;">
+              <div>
+                <div class="card-title">🚨 Alert Management Module</div>
+                <div style="color:var(--text-muted);font-size:12px;margin-top:6px;">
+                  Real-time threat alerts, alert prioritization, incident management, and security notifications.
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span id="alert-email-status-badge"
+                  style="font-size:11px;padding:4px 9px;border-radius:6px;background:rgba(99,102,241,0.12);color:#a5b4fc;border:1px solid rgba(99,102,241,0.3);">📧
+                  Email: Checking...</span>
+                <button class="btn btn-secondary" onclick="openEmailSettingsModal()">📧 Email Settings</button>
+                <button class="btn btn-secondary" id="btn-live-alerts" onclick="toggleRealtimeAlertPolling()">🟢 Live
+                  Feed: ON</button>
+                <button class="btn btn-secondary" onclick="simulateRealtimeAlert()">⚡ Simulate Live Threat</button>
+                <button class="btn btn-secondary" onclick="syncRealtimeAlerts()">🔄 Sync Telemetry</button>
+                <button class="btn btn-primary" onclick="openCreateAlertModal()">+ Raise Alert</button>
+              </div>
+            </div>
+            <div id="alert-priority-strip" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"></div>
+
+            <div class="metrics-grid" style="margin-top:18px;grid-template-columns:repeat(4,1fr);">
+              <div class="metric-card">
+                <div class="metric-label">Open Incidents</div>
+                <div class="metric-number" id="alert-kpi-open">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">P1 Critical Priority</div>
+                <div class="metric-number" id="alert-kpi-p1">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Investigating</div>
+                <div class="metric-number" id="alert-kpi-investigating">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Unread Notifications</div>
+                <div class="metric-number" id="alert-kpi-unread">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+              <div class="card-title">🎯 Prioritized Threat Alerts & Incident Queue</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="alert-filter-search" class="input-field"
+                  placeholder="Search IP, threat, analyst..." style="width:200px;" oninput="loadAlertManagement()">
+                <select id="alert-filter-severity" class="select-field" onchange="loadAlertManagement()">
+                  <option value="">All Severities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <select id="alert-filter-status" class="select-field" onchange="loadAlertManagement()">
+                  <option value="">All Statuses</option>
+                  <option value="Open">Open</option>
+                  <option value="Investigating">Investigating</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Dismissed">Dismissed</option>
+                </select>
+                <select id="alert-sort-by" class="select-field" onchange="loadAlertManagement()">
+                  <option value="priority">Sort: Highest Priority</option>
+                  <option value="recent">Sort: Most Recent</option>
+                </select>
+              </div>
+            </div>
+            <div class="data-table-wrapper" style="margin-top:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Priority</th>
+                    <th>Time</th>
+                    <th>Attack Type</th>
+                    <th>Source IP</th>
+                    <th>Destination IP</th>
+                    <th>Severity</th>
+                    <th>Action</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>Incident</th>
+                  </tr>
+                </thead>
+                <tbody id="full-alerts-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="security-notifications-card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div class="card-title">🔔 Security Notifications Center</div>
+              <button class="btn btn-secondary" onclick="markAllNotificationsRead()">Mark All Read</button>
+            </div>
+            <div id="security-notifications-list" style="margin-top:12px;color:var(--text-muted);">Loading security
+              notifications...</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📧 Email Alert Delivery Log</div>
+              <button class="btn btn-secondary" onclick="openEmailSettingsModal()">Configure SMTP / Recipients</button>
+            </div>
+            <div class="data-table-wrapper" style="margin-top:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sent At</th>
+                    <th>Alert #</th>
+                    <th>Recipient Email</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="email-dispatch-logs-body">
+                  <tr>
+                    <td colspan="5">Loading email dispatch log...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 3. TRAFFIC MONITOR (Task 2) ================= -->
+        <section id="view-traffic" class="view-section">
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+              <div class="card-title">🔍 Search & Filter Traffic Telemetry (Task 2)</div>
+              <button class="btn btn-secondary" onclick="resetTrafficFilters()">Reset Filters</button>
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+              <input type="text" id="filter-ip" class="input-field" placeholder="Search IP (Source or Destination)..."
+                oninput="applyTrafficFilters()">
+              <select id="filter-proto" class="select-field" onchange="applyTrafficFilters()">
+                <option value="">All Protocols</option>
+                <option value="TCP">TCP</option>
+                <option value="UDP">UDP</option>
+                <option value="HTTP">HTTP</option>
+                <option value="HTTPS">HTTPS</option>
+                <option value="DNS">DNS</option>
+                <option value="ICMP">ICMP</option>
+                <option value="ARP">ARP</option>
+              </select>
+              <input type="number" id="filter-port" class="input-field" placeholder="Port (e.g. 80, 443)..."
+                style="width: 170px;" oninput="applyTrafficFilters()">
+              <button class="btn btn-secondary" onclick="simulateTrafficBatch()">⚡ Ingest 30 Packets</button>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Source IP</th>
+                    <th>Port</th>
+                    <th>Destination IP</th>
+                    <th>Port</th>
+                    <th>Protocol</th>
+                    <th>Size</th>
+                    <th>Direction</th>
+                    <th>Classification</th>
+                  </tr>
+                </thead>
+                <tbody id="packets-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ANOMALY DETECTION MODULE ================= -->
+        <section id="view-anomaly" class="view-section">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🧠 Anomaly Detection Module</div>
+                <div style="color:var(--text-muted);font-size:12px;margin-top:6px;">
+                  Network behavior analysis, suspicious activity detection, pattern recognition and anomaly
+                  classification.
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="loadAnomalyAnalysis()">↻ Run Analysis</button>
+            </div>
+            <div class="metrics-grid" style="margin-top:18px;">
+              <div class="metric-card">
+                <div class="metric-label">Records Analyzed</div>
+                <div class="metric-number" id="anomaly-total">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Anomalies Found</div>
+                <div class="metric-number" id="anomaly-count">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Suspicious</div>
+                <div class="metric-number" id="anomaly-suspicious">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Malicious</div>
+                <div class="metric-number" id="anomaly-malicious">—</div>
+              </div>
+            </div>
+            <p id="anomaly-model" style="font-size:12px;color:var(--text-muted);margin:16px 0 0;">Run analysis to
+              inspect stored network telemetry.</p>
+          </div>
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-title">🔎 Recognized Patterns</div>
+            <div id="anomaly-patterns" style="margin-top:12px;color:var(--text-muted);">No analysis run yet.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">🚨 Suspicious Activity & Anomaly Classification</div>
+            <div style="overflow-x:auto;margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Source IP</th>
+                    <th>Destination IP</th>
+                    <th>Protocol</th>
+                    <th>Port</th>
+                    <th>Size</th>
+                    <th>Class</th>
+                    <th>Reasons</th>
+                  </tr>
+                </thead>
+                <tbody id="anomaly-table-body">
+                  <tr>
+                    <td colspan="8">Run analysis to view results.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 4. INTRUSION PREDICTION MODULE ================= -->
+        <section id="view-prediction" class="view-section">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🔮 Intrusion Prediction Module</div>
+                <div style="color:var(--text-muted);font-size:12px;margin-top:6px;">
+                  Threat prediction, attack probability analysis, risk scoring, and chronological intrusion forecasting.
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span id="prediction-date-badge"
+                  style="font-size:11.5px;color:#a5b4fc;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.28);padding:5px 10px;border-radius:6px;">Updated:
+                  —</span>
+                <button class="btn btn-primary" onclick="loadIntrusionPrediction()">↻ Run Prediction</button>
+              </div>
+            </div>
+            <div class="metrics-grid" style="margin-top:18px;">
+              <div class="metric-card">
+                <div class="metric-label">Threat Level</div>
+                <div class="metric-number" id="prediction-threat">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Attack Probability</div>
+                <div class="metric-number" id="prediction-probability">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">High-Risk Records</div>
+                <div class="metric-number" id="prediction-high-risk">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Forecasted Events</div>
+                <div class="metric-number" id="prediction-forecast">—</div>
+              </div>
+            </div>
+            <p id="prediction-method" style="font-size:12px;color:var(--text-muted);margin:16px 0 0;">Run prediction to
+              assess stored network telemetry.</p>
+          </div>
+
+          <div class="charts-grid" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📈 Intrusion Forecasting</div>
+              </div>
+              <div id="prediction-trend" style="margin-bottom:12px;color:var(--text-muted);font-size:13px;">No forecast
+                generated yet.</div>
+              <div style="height:230px;"><canvas id="intrusionForecastChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎯 Attack Probability Analysis</div>
+              </div>
+              <div style="margin-bottom:12px;color:var(--text-muted);font-size:13px;">Estimated attack probability (%)
+                across predicted threat vectors.</div>
+              <div style="height:230px;"><canvas id="attackProbabilityChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-title">🛡️ Threat Prediction Breakdown & Recommended Mitigations</div>
+            <div id="prediction-threats-list" style="margin-top:12px;color:var(--text-muted);">No threat predictions
+              generated yet.</div>
+          </div>
+
+          <div class="charts-grid" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-title">🔥 Highest-Risk Source IPs</div>
+              <div id="prediction-sources" style="margin-top:12px;color:var(--text-muted);">No prediction generated yet.
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">📌 Top Targeted Assets</div>
+              <div id="prediction-targets" style="margin-top:12px;color:var(--text-muted);">No prediction generated yet.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚠️ Risk Scoring & Threat Predictions</div>
+            <div class="data-table-wrapper" style="margin-top:14px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Source IP</th>
+                    <th>Destination IP</th>
+                    <th>Protocol</th>
+                    <th>Port</th>
+                    <th>Predicted Threat</th>
+                    <th>Attack Prob.</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                    <th>Indicators</th>
+                  </tr>
+                </thead>
+                <tbody id="prediction-table-body">
+                  <tr>
+                    <td colspan="10">Run prediction to view results.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6. ANALYTICS DASHBOARD MODULE ================= -->
+        <section id="view-analytics" class="view-section">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <div class="card-title">📉 Analytics Dashboard Module</div>
+                <div style="color:var(--text-muted);font-size:12px;margin-top:6px;">
+                  Traffic analytics, threat intelligence reports, security metrics, and attack trend monitoring.
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span id="analytics-updated-badge" style="font-size:11.5px;color:#a5b4fc;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.28);padding:5px 10px;border-radius:6px;">Updated: —</span>
+                <button class="btn btn-secondary" onclick="emailAnalyticsThreatReport()">📧 Email Report</button>
+                <button class="btn btn-secondary" onclick="downloadThreatReport('csv')">📄 Export Intel CSV</button>
+                <button class="btn btn-secondary" onclick="downloadThreatReport('json')">📥 Export Intel JSON</button>
+                <button class="btn btn-primary" onclick="loadAnalyticsDashboard()">↻ Refresh Analytics</button>
+              </div>
+            </div>
+
+            <div class="metrics-grid" style="margin-top:18px;">
+              <div class="metric-card">
+                <div class="metric-label">Security Posture Score</div>
+                <div class="metric-number" id="analytics-posture">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Malicious Traffic Rate</div>
+                <div class="metric-number" id="analytics-malicious-rate">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Alert Block Rate</div>
+                <div class="metric-number" id="analytics-block-rate">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Resolution Rate</div>
+                <div class="metric-number" id="analytics-resolution-rate">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Traffic Volume</div>
+                <div class="metric-number" id="analytics-traffic-volume">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📈 Attack Trend Monitoring</div>
+                <span id="analytics-trend-badge" class="severity-pill severity-medium">Trend: —</span>
+              </div>
+              <div id="analytics-peak-summary" style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Loading attack trend timeline...</div>
+              <div style="height:240px;"><canvas id="analyticsAttackTrendChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🌐 Traffic Analytics (Direction &amp; Volume)</div>
+              </div>
+              <div id="analytics-traffic-meta" style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Loading traffic analytics...</div>
+              <div style="height:240px;"><canvas id="analyticsDirectionChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="charts-grid" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">🎯 Attack Category Distribution</div>
+              <div style="height:220px;"><canvas id="analyticsAttackCategoryChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">📡 Top Talkers &amp; Targeted Ports</div>
+              <div id="analytics-talkers-ports" style="font-size:12.5px;color:var(--text-muted);">Loading talkers and targeted ports...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <div class="card-title">🛡️ Threat Intelligence Report</div>
+                <div id="analytics-report-meta" style="font-size:12px;color:var(--text-muted);margin-top:4px;">Report ID: —</div>
+              </div>
+              <span id="analytics-posture-pill" class="severity-pill severity-medium">Posture: —</span>
+            </div>
+            <p id="analytics-exec-summary" style="font-size:13px;line-height:1.6;color:var(--text-main);margin:12px 0;"></p>
+            <div id="analytics-recommendations" style="margin-bottom:14px;"></div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>IOC Indicator</th>
+                    <th>Type</th>
+                    <th>Threat Flows</th>
+                    <th>Total Flows</th>
+                    <th>Targeted Ports</th>
+                    <th>Risk Rating</th>
+                    <th>Recommended Action</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-ioc-body">
+                  <tr><td colspan="7">Loading threat intelligence indicators...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= AI DETECTION MODULE (CICIDS2017 & UNSW-NB15) ================= -->
+        <section id="view-ai-detection" class="view-section">
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <div class="card-title">🤖 AI Detection Module (CICIDS2017 &amp; UNSW-NB15)</div>
+                <div style="color:var(--text-muted);font-size:12px;margin-top:6px;">
+                  Machine learning model training, attack classification, behavioral analysis, and prediction workflows.
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="ai-train-dataset" class="select-field" onchange="loadAIDetectionModule()">
+                  <option value="combined">Combined (CICIDS2017 + UNSW-NB15)</option>
+                  <option value="cicids2017">CICIDS2017 Benchmark</option>
+                  <option value="unsw-nb15">UNSW-NB15 Benchmark</option>
+                </select>
+                <select id="ai-train-algorithm" class="select-field">
+                  <option value="random_forest">Random Forest</option>
+                  <option value="gradient_boosting">Gradient Boosting</option>
+                  <option value="extra_trees">Extra Trees</option>
+                  <option value="logistic_regression">Logistic Regression</option>
+                </select>
+                <select id="ai-train-folds" class="select-field" style="width:110px;">
+                  <option value="4">4-Fold CV</option>
+                  <option value="3">3-Fold CV</option>
+                  <option value="2">2-Fold CV</option>
+                </select>
+                <button class="btn btn-primary" id="btn-ai-train" onclick="trainAIDetectionModel()">⚡ Train Model</button>
+              </div>
+            </div>
+
+            <div class="metrics-grid" style="margin-top:18px;">
+              <div class="metric-card">
+                <div class="metric-label">Active Model</div>
+                <div class="metric-number" id="ai-active-model" style="font-size:18px;">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Accuracy</div>
+                <div class="metric-number" id="ai-metric-accuracy">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Precision</div>
+                <div class="metric-number" id="ai-metric-precision">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Recall</div>
+                <div class="metric-number" id="ai-metric-recall">—</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">F1-Score</div>
+                <div class="metric-number" id="ai-metric-f1">—</div>
+              </div>
+            </div>
+            <p id="ai-model-status" style="font-size:12px;color:var(--text-muted);margin:14px 0 0;">Loading AI Detection model state...</p>
+          </div>
+
+          <div class="charts-grid" style="margin-bottom:18px;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">🎯 Attack Classification Distribution</div>
+              <div style="height:230px;"><canvas id="aiAttackClassChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px;">🧠 ML Feature Importance (%)</div>
+              <div style="height:230px;"><canvas id="aiFeatureImportanceChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <div class="card-title">⚙️ Prediction Workflows (4-Stage AI Pipeline)</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Run a single flow from CICIDS2017/UNSW-NB15 or batch-classify stored network telemetry.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="ai-workflow-preset" class="select-field" style="min-width:220px;" onchange="applyAIWorkflowPreset()">
+                  <option value="">-- Select Dataset Preset Flow --</option>
+                </select>
+                <button class="btn btn-secondary" onclick="runAIBatchTelemetryWorkflow()">📡 Classify Stored Telemetry</button>
+              </div>
+            </div>
+
+            <form onsubmit="submitAIWorkflow(event)" style="margin-top:14px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;">
+                <div><label style="font-size:11px;color:var(--text-muted);">Source IP</label><input type="text" id="wf-src-ip" class="input-field" value="185.220.101.5"></div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Dest IP</label><input type="text" id="wf-dst-ip" class="input-field" value="192.168.1.20"></div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Dest Port</label><input type="number" id="wf-dport" class="input-field" value="445"></div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Protocol</label>
+                  <select id="wf-proto" class="select-field"><option value="TCP">TCP</option><option value="UDP">UDP</option></select>
+                </div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Duration (ms)</label><input type="number" step="0.01" id="wf-dur" class="input-field" value="0.3"></div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Fwd Packets</label><input type="number" id="wf-fwd-pkts" class="input-field" value="2"></div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Bwd Packets</label><input type="number" id="wf-bwd-pkts" class="input-field" value="0"></div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Fwd Bytes</label><input type="number" id="wf-fwd-bytes" class="input-field" value="512"></div>
+                <div><label style="font-size:11px;color:var(--text-muted);">Bwd Bytes</label><input type="number" id="wf-bwd-bytes" class="input-field" value="0"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;">
+                <label style="font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
+                  <input type="checkbox" id="wf-escalate"> Escalate to Alert Management &amp; Email if Attack Detected
+                </label>
+                <button type="submit" class="btn btn-primary">▶ Run Prediction Workflow</button>
+              </div>
+            </form>
+
+            <div id="ai-workflow-result" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-title">🧬 Behavioral Analysis Signals</div>
+            <div id="ai-behavior-signals" style="margin-top:12px;color:var(--text-muted);">Loading behavioral signals...</div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div class="card-title">📋 Attack Classification &amp; Behavioral Results (CICIDS2017 &amp; UNSW-NB15)</div>
+              <span id="ai-class-match-rate" class="severity-pill severity-low">Match: —</span>
+            </div>
+            <div class="data-table-wrapper" style="margin-top:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ref</th>
+                    <th>Dataset</th>
+                    <th>Flow</th>
+                    <th>Port / Proto</th>
+                    <th>True Label</th>
+                    <th>Predicted Class</th>
+                    <th>Verdict</th>
+                    <th>Attack Prob.</th>
+                    <th>Behavior</th>
+                  </tr>
+                </thead>
+                <tbody id="ai-classification-body">
+                  <tr><td colspan="9">Loading classification results...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🕘 ML Model Training History</div>
+            <div class="data-table-wrapper" style="margin-top:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Run #</th>
+                    <th>Dataset</th>
+                    <th>Algorithm</th>
+                    <th>Samples</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Trained By</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="ai-training-history-body">
+                  <tr><td colspan="10">Loading training history...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 4. PROTOCOL ANALYSIS (Task 1) ================= -->
+        <section id="view-protocols" class="view-section">
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-title" style="margin-bottom: 8px;">📘 Protocol Analysis: TCP vs UDP (Mentor AR Task 1)
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+              <strong>TCP (Transmission Control Protocol):</strong> Reliable, connection-oriented stream service
+              utilizing a 3-way handshake (SYN, SYN-ACK, ACK), flow control, sequencing, and guaranteed packet
+              delivery.<br>
+              <strong>UDP (User Datagram Protocol):</strong> Lightweight, stateless, connectionless datagram service
+              without handshakes, retransmissions, or ordering overhead. Optimal for DNS, SNMP, VoIP, and real-time
+              gaming.
+            </p>
+          </div>
+          <div class="charts-grid" style="margin-bottom: 20px;">
+            <div class="card">
+              <div class="card-title" style="margin-bottom: 12px;">Protocol Packet Distribution</div>
+              <div style="height: 250px;"><canvas id="protocolBreakdownChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom: 12px;">Bandwidth Share</div>
+              <div style="height: 250px;"><canvas id="protocolBytesChart"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 12px;">Protocol Breakdown Statistics Table</div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Protocol</th>
+                    <th>Packets Count</th>
+                    <th>Packet Share (%)</th>
+                    <th>Total Traffic (Bytes)</th>
+                    <th>Traffic Share (%)</th>
+                    <th>Characteristics / Layer</th>
+                  </tr>
+                </thead>
+                <tbody id="protocol-stats-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 5. DATASETS (CICIDS/UNSW) ================= -->
+        <section id="view-datasets" class="view-section">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-title">📂 Pre-Loaded Benchmark Datasets (Milestone 1)</div>
+            <p style="font-size: 12px; color: var(--text-muted);">Curated benchmarks for machine learning anomaly
+              detection: CICIDS2017 & UNSW-NB15.</p>
+          </div>
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🍁 CICIDS2017 Sample</div>
+                <button class="btn btn-primary" onclick="loadBenchmarkToTelemetry('cicids2017')">Inject
+                  Telemetry</button>
+              </div>
+              <div class="data-table-wrapper" style="max-height: 260px; overflow-y: auto;">
+                <table class="data-table" id="cicids-preview-table"></table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🦘 UNSW-NB15 Sample</div>
+                <button class="btn btn-primary" onclick="loadBenchmarkToTelemetry('unsw-nb15')">Inject
+                  Telemetry</button>
+              </div>
+              <div class="data-table-wrapper" style="max-height: 260px; overflow-y: auto;">
+                <table class="data-table" id="unsw-preview-table"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6. USER MANAGEMENT (RBAC) ================= -->
+        <section id="view-users" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">👥 User Management & Role-Based Access Control (RBAC)</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Administrator & Lead access only</div>
+              </div>
+              <button class="btn btn-primary" onclick="openAddUserModal()">+ Create User</button>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Teams</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 7. TEAM MANAGEMENT ================= -->
+        <section id="view-teams" class="view-section">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div class="card-title">🛡️ Security Teams Management</div>
+              <button class="btn btn-primary" onclick="openCreateTeamModal()">+ Create Team</button>
+            </div>
+          </div>
+          <div id="teams-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;"></div>
+        </section>
+
+        <!-- ================= 8. AUDIT LOGS ================= -->
+        <section id="view-audit" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📜 Immutable Audit Logging Trail</div>
+              <button class="btn btn-secondary" onclick="loadAuditLogs()">Refresh Logs</button>
+            </div>
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Target Type</th>
+                    <th>Target ID</th>
+                    <th>Status</th>
+                    <th>IP Address</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 9. SETTINGS TAB ================= -->
+        <section id="view-settings" class="view-section">
+          <div class="card" style="max-width: 600px;">
+            <div class="card-title" style="margin-bottom: 14px;">⚙️ Platform Settings & Architecture</div>
+            <div style="font-size: 13px; color: var(--text-muted); line-height: 1.8;">
+              <strong>Platform Name:</strong> ABCD Cyber Defense & NIDS<br>
+              <strong>Backend Architecture:</strong> FastAPI REST Framework (Python 3)<br>
+              <strong>Database Support:</strong> PostgreSQL (Production) / SQLite (Local)<br>
+              <strong>Security Protocol:</strong> Salted PBKDF2 Hashing (100,000 Rounds) + JWT Sessions<br>
+              <strong>Version:</strong> 2.1.0 (Production Release)<br>
+              <strong>API Documentation:</strong> <a href="/docs" target="_blank"
+                style="color: #818cf8; font-weight: 600;">Swagger REST Docs (/docs)</a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <!-- Create User Modal -->
+  <div class="modal-overlay" id="addUserModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">👤 Create New Account (RBAC)</div>
+        <button class="modal-close" onclick="closeAddUserModal()">&times;</button>
+      </div>
+      <form onsubmit="submitCreateUser(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="new-user-name" class="input-field" required placeholder="e.g. David Miller">
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="new-user-username" class="input-field" required placeholder="e.g. david_analyst">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="new-user-email" class="input-field" required placeholder="e.g. david@soc.local">
+        </div>
+        <div class="form-group">
+          <label>Password (Min 6 chars)</label>
+          <input type="password" id="new-user-password" class="input-field" required placeholder="Password">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="new-user-role" class="select-field">
+            <option value="Security Analyst">Security Analyst</option>
+            <option value="Team Lead / Supervisor">Team Lead / Supervisor</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Team Modal -->
+  <div class="modal-overlay" id="addTeamModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">🛡️ Create Security Team</div>
+        <button class="modal-close" onclick="closeCreateTeamModal()">&times;</button>
+      </div>
+      <form onsubmit="submitCreateTeam(event)">
+        <div class="form-group">
+          <label>Team Name</label>
+          <input type="text" id="new-team-name" class="input-field" required placeholder="e.g. SOC Tier 1 Monitoring">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="new-team-desc" class="input-field" rows="3" placeholder="Scope"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Team</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Member Modal -->
+  <div class="modal-overlay" id="addMemberModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">➕ Assign Analyst to Team</div>
+        <button class="modal-close" onclick="closeAddMemberModal()">&times;</button>
+      </div>
+      <form onsubmit="submitAddMember(event)">
+        <input type="hidden" id="target-team-id">
+        <div class="form-group">
+          <label>Select User</label>
+          <select id="select-team-user" class="select-field" required></select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Add Member</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Alert Incident Modal -->
+  <div class="modal-overlay" id="manageIncidentModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">🛡️ Incident Management & Triage</div>
+        <button class="modal-close" onclick="closeManageIncidentModal()">&times;</button>
+      </div>
+      <form onsubmit="submitManageIncident(event)">
+        <input type="hidden" id="incident-alert-id">
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;" id="incident-alert-summary"></div>
+        <div class="form-group">
+          <label>Incident Status</label>
+          <select id="incident-status" class="select-field" required>
+            <option value="Open">Open</option>
+            <option value="Investigating">Investigating</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Dismissed">Dismissed</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div class="form-group" style="flex:1;">
+            <label>Severity</label>
+            <select id="incident-severity" class="select-field" required>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Response Action</label>
+            <select id="incident-action" class="select-field" required>
+              <option value="Blocked">Blocked</option>
+              <option value="Flagged">Flagged</option>
+              <option value="Logged">Logged</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Assign Analyst</label>
+          <select id="incident-assignee" class="select-field"></select>
+        </div>
+        <div class="form-group">
+          <label>Investigation Notes</label>
+          <textarea id="incident-notes" class="input-field" rows="3"
+            placeholder="Document triage findings, containment steps, or IOCs..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Save Incident Update</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Raise New Threat Alert Modal -->
+  <div class="modal-overlay" id="createAlertModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">🚨 Raise Real-Time Threat Alert</div>
+        <button class="modal-close" onclick="closeCreateAlertModal()">&times;</button>
+      </div>
+      <form onsubmit="submitCreateAlert(event)">
+        <div class="form-group">
+          <label>Threat / Attack Type</label>
+          <input type="text" id="new-alert-type" class="input-field" required
+            placeholder="e.g. DDoS Attack, Port Scan, Brute Force">
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div class="form-group" style="flex:1;">
+            <label>Source IP</label>
+            <input type="text" id="new-alert-src" class="input-field" required placeholder="e.g. 185.220.101.5">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Destination IP</label>
+            <input type="text" id="new-alert-dst" class="input-field" required placeholder="e.g. 10.0.0.1">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div class="form-group" style="flex:1;">
+            <label>Severity</label>
+            <select id="new-alert-severity" class="select-field" required>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Action</label>
+            <select id="new-alert-action" class="select-field" required>
+              <option value="Blocked">Blocked</option>
+              <option value="Flagged">Flagged</option>
+              <option value="Logged">Logged</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="new-alert-desc" class="input-field" rows="2"
+            placeholder="Observed threat indicators..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create &amp; Prioritize Alert</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Email Alert Settings Modal -->
+  <div class="modal-overlay" id="emailSettingsModal">
+    <div class="modal-content" style="max-width:520px;">
+      <div class="modal-header">
+        <div class="modal-title">📧 Alert Email Notification Settings</div>
+        <button class="modal-close" onclick="closeEmailSettingsModal()">&times;</button>
+      </div>
+      <form onsubmit="submitEmailSettings(event)">
+        <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+          <input type="checkbox" id="email-cfg-enabled" checked>
+          <label for="email-cfg-enabled" style="margin:0;">Enable automatic email notifications for alerts</label>
+        </div>
+        <div class="form-group">
+          <label>Recipient Emails (comma-separated)</label>
+          <input type="text" id="email-cfg-recipients" class="input-field"
+            placeholder="e.g. analyst@gmail.com, soc-lead@company.com">
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:12.5px;color:var(--text-muted);">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="email-cfg-assigned"
+              checked> Notify assigned analyst</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="email-cfg-admins" checked>
+            Notify Admins/Leads on High &amp; Critical</label>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div class="form-group" style="flex:2;">
+            <label>SMTP Host</label>
+            <input type="text" id="email-cfg-host" class="input-field" placeholder="e.g. smtp.gmail.com">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Port</label>
+            <input type="number" id="email-cfg-port" class="input-field" value="587">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div class="form-group" style="flex:1;">
+            <label>SMTP Username</label>
+            <input type="text" id="email-cfg-user" class="input-field" placeholder="your-email@gmail.com">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>SMTP App Password</label>
+            <input type="password" id="email-cfg-password" class="input-field" placeholder="Leave blank to keep saved">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="form-group" style="flex:1;">
+            <label>From Email</label>
+            <input type="text" id="email-cfg-from" class="input-field" placeholder="your-email@gmail.com">
+          </div>
+          <label
+            style="display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;color:var(--text-muted);">
+            <input type="checkbox" id="email-cfg-tls" checked> Use STARTTLS
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Save Settings</button>
+          <button type="button" class="btn btn-secondary" onclick="sendTestAlertEmail()">Send Test Email</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container for Security Notifications -->
+  <div id="security-toast-container"
+    style="position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:360px;">
+  </div>
+
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+
+</html>
